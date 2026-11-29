@@ -89,9 +89,9 @@ void Rtc::updateRtc(bool cs, bool sck, bool sio) {
 }
 
 void Rtc::updateDateTime() {
-    // Get the local time
-    std::time_t t = std::time(nullptr);
-    std::tm *time = std::localtime(&t);
+    // Get the local time, or a fixed time if rtcEpoch isn't 0 (Unix seconds, read as UTC)
+    std::time_t t = Settings::rtcEpoch ? static_cast<std::time_t>(Settings::rtcEpoch) : std::time(nullptr);
+    std::tm *time = Settings::rtcEpoch ? std::gmtime(&t) : std::localtime(&t);
     time->tm_year %= 100; // The DS only counts years 2000-2099
     time->tm_mon++; // The DS starts month values at 1, not 0
 
